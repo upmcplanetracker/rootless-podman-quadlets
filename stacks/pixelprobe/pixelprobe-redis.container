@@ -1,0 +1,21 @@
+# PixelProbe's job queue
+# https://github.com/valkey-io/valkey
+
+[Unit]
+Description=PixelProbe Redis (Valkey)
+
+[Container]
+ContainerName=pixelprobe-redis
+Image=docker.io/valkey/valkey:9
+AutoUpdate=registry
+Network=pixelprobe.network
+Exec=valkey-server --maxmemory 2gb --maxmemory-policy noeviction
+Environment=TZ=America/New_York
+
+[Service]
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

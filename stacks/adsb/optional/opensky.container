@@ -1,0 +1,24 @@
+# OpenSky Network feeder
+# https://github.com/sdr-enthusiasts/docker-opensky-network
+
+[Unit]
+Description=OpenSky feeder
+Requires=ultrafeeder.service
+After=ultrafeeder.service
+
+[Container]
+ContainerName=opensky
+Image=ghcr.io/sdr-enthusiasts/docker-opensky-network:latest
+AutoUpdate=registry
+Network=adsb.network
+EnvironmentFile=adsb.env
+Environment=TZ=America/New_York
+Environment=BEASTHOST=ultrafeeder
+
+[Service]
+Restart=always
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

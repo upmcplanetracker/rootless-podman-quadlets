@@ -1,0 +1,27 @@
+# MusicBrainz Picard: music tagger in your browser
+# https://github.com/jlesage/docker-musicbrainz-picard
+# Open http://<server>:5800. Your music is under /storage
+
+[Unit]
+Description=MusicBrainz Picard
+
+[Container]
+ContainerName=musicbrainz-picard
+Image=docker.io/jlesage/musicbrainz-picard:latest
+AutoUpdate=registry
+PublishPort=5800:5800
+UserNS=keep-id:uid=1000,gid=1000
+User=0
+Environment=TZ=America/New_York
+Environment=KEEP_APP_RUNNING=1
+Volume=%h/containers/musicbrainz-picard:/config
+Volume=%h/Music:/storage
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/musicbrainz-picard %h/Music
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,35 @@
+# Immich Power Tools: bulk edits for people, albums and locations
+# https://github.com/immich-power-tools/immich-power-tools
+# Open http://<server>:8001
+
+[Unit]
+Description=Immich Power Tools
+Requires=immich-server.service
+After=immich-server.service
+
+[Container]
+ContainerName=immich-power-tools
+Image=ghcr.io/immich-power-tools/immich-power-tools:latest
+AutoUpdate=registry
+Network=immich.network
+PublishPort=8001:3000
+EnvironmentFile=immich.env
+EnvironmentFile=immich-extras.env
+Environment=TZ=America/New_York
+Environment=IMMICH_URL=http://immich-server:2283
+Environment=EXTERNAL_IMMICH_URL=http://YOUR_SERVER_IP:2283
+Environment=DB_HOST=immich-postgres
+Environment=DB_PORT=5432
+# Optional, for the AI search. Any OpenAI-compatible service works.
+#Environment=AI_BASE_URL=https://api.openai.com/v1
+#Environment=AI_API_KEY=YOUR_AI_KEY
+#Environment=AI_MODEL=gpt-4o-mini
+Volume=immich-power-tools:/app/data
+
+[Service]
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

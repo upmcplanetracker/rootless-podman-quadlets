@@ -1,0 +1,29 @@
+# Museum: Ente's server
+# https://github.com/ente-io/ente
+# Set up for Ente Auth only. Ente Photos also needs S3 storage.
+# No email server here, so sign-up codes show up in: podman logs ente-museum
+
+[Unit]
+Description=Ente server
+Requires=ente-database.service
+After=ente-database.service
+
+[Container]
+ContainerName=ente-museum
+Image=ghcr.io/ente/server:latest
+AutoUpdate=registry
+Network=ente.network
+PublishPort=8085:8080
+EnvironmentFile=ente.env
+Environment=TZ=America/New_York
+Environment=ENTE_DB_HOST=ente-database
+Environment=ENTE_DB_NAME=ente_db
+Environment=ENTE_DB_USER=ente
+
+[Service]
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

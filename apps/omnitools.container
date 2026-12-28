@@ -1,0 +1,20 @@
+# OmniTools: everyday web tools (stores nothing)
+# https://github.com/iib0011/omni-tools
+# Open http://<server>:8999
+
+[Unit]
+Description=OmniTools
+
+[Container]
+ContainerName=omnitools
+Image=docker.io/iib0011/omni-tools:latest
+AutoUpdate=registry
+PublishPort=8999:80
+
+[Service]
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

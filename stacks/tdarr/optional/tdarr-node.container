@@ -1,0 +1,38 @@
+# Tdarr node: goes on a second machine to share the work
+# https://docs.tdarr.io
+# Both machines need the same media and the same temp folder (NFS works), at the same container paths.
+# Make the API key in Tdarr's web UI.
+
+[Unit]
+Description=Tdarr node
+
+[Container]
+ContainerName=tdarr-node
+Image=ghcr.io/haveagitgat/tdarr_node:latest
+AutoUpdate=registry
+UserNS=keep-id:uid=1000,gid=1000
+User=0
+Environment=PUID=1000
+Environment=PGID=1000
+Environment=TZ=America/New_York
+Environment=serverURL=http://YOUR_SERVER_IP:8266
+Environment=apiKey=YOUR_TDARR_API_KEY
+Environment=nodeName=node2
+Environment=inContainer=true
+Environment=ffmpegVersion=8
+Volume=%h/containers/tdarr-node/configs:/app/configs
+Volume=%h/containers/tdarr-node/logs:/app/logs
+Volume=%h/Videos/Movies:/media/movies
+Volume=%h/Videos/tvshows:/media/tvshows
+Volume=%h/containers/tdarr/temp:/temp
+AddDevice=-/dev/dri
+GroupAdd=keep-groups
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/tdarr-node/configs %h/containers/tdarr-node/logs %h/containers/tdarr/temp %h/Videos/Movies %h/Videos/tvshows
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

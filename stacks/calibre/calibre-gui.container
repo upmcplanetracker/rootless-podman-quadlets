@@ -1,0 +1,31 @@
+# Calibre: the desktop app in your browser
+# https://github.com/linuxserver/docker-calibre
+# Open https://<server>:8182 (https, accept the certificate warning) and log in as abc
+# Pick /calibre-library as the library folder in the first-run wizard
+
+[Unit]
+Description=Calibre
+
+[Container]
+ContainerName=calibre-gui
+Image=lscr.io/linuxserver/calibre:latest
+AutoUpdate=registry
+PublishPort=8182:8181
+UserNS=keep-id:uid=1000,gid=1000
+User=0
+Environment=PUID=1000
+Environment=PGID=1000
+Environment=TZ=America/New_York
+Environment=PASSWORD=YOUR_PASSWORD
+Volume=%h/containers/calibre/gui:/config
+Volume=%h/calibre:/calibre-library
+ShmSize=1g
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/calibre/gui %h/calibre
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

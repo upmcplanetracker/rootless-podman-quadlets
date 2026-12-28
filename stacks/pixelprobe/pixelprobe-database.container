@@ -1,0 +1,24 @@
+# PixelProbe's database
+# https://github.com/ttlequals0/PixelProbe
+
+[Unit]
+Description=PixelProbe database
+
+[Container]
+ContainerName=pixelprobe-database
+Image=docker.io/library/postgres:18
+AutoUpdate=registry
+Network=pixelprobe.network
+UserNS=keep-id:uid=999,gid=999
+EnvironmentFile=pixelprobe.env
+Environment=TZ=America/New_York
+Volume=%h/containers/pixelprobe/postgres:/var/lib/postgresql
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/pixelprobe/postgres
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

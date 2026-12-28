@@ -1,0 +1,29 @@
+# Calibre-Web: browse and read your Calibre library
+# https://github.com/linuxserver/docker-calibre-web
+# Open http://<server>:8091, log in with admin / admin123 and set the library to /books
+# Needs a library made by Calibre first
+
+[Unit]
+Description=Calibre-Web
+
+[Container]
+ContainerName=calibre-web
+Image=lscr.io/linuxserver/calibre-web:latest
+AutoUpdate=registry
+PublishPort=8091:8083
+UserNS=keep-id:uid=1000,gid=1000
+User=0
+Environment=PUID=1000
+Environment=PGID=1000
+Environment=TZ=America/New_York
+Volume=%h/containers/calibre/web:/config
+Volume=%h/calibre:/books
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/calibre/web %h/calibre
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

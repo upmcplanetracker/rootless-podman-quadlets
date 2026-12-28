@@ -1,0 +1,21 @@
+# VERT: file converter that runs in your browser (stores nothing)
+# https://github.com/VERT-sh/VERT
+# Open http://<server>:3123
+# Has no settings here: the PUB_ variables only work if you build the image yourself.
+
+[Unit]
+Description=VERT
+
+[Container]
+ContainerName=vert
+Image=ghcr.io/vert-sh/vert:latest
+AutoUpdate=registry
+PublishPort=3123:80
+
+[Service]
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

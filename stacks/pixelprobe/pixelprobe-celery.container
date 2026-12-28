@@ -1,0 +1,29 @@
+# PixelProbe's scanner
+# https://github.com/ttlequals0/PixelProbe
+
+[Unit]
+Description=PixelProbe worker
+Requires=pixelprobe-database.service pixelprobe-redis.service
+After=pixelprobe-database.service pixelprobe-redis.service
+
+[Container]
+ContainerName=pixelprobe-celery
+Image=docker.io/ttlequals0/pixelprobe:latest
+AutoUpdate=registry
+Network=pixelprobe.network
+Exec=python celery_worker.py
+UserNS=keep-id:uid=10001,gid=10001
+EnvironmentFile=pixelprobe.env
+Environment=TZ=America/New_York
+# How many scans run at once
+Environment=CELERY_CONCURRENCY=4
+Volume=%h/Videos:/media:ro
+
+[Service]
+ExecStartPre=mkdir -p %h/Videos
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

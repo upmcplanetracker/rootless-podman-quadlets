@@ -1,136 +1,88 @@
-Podman Rootless Containers
-==========================
+# Rootless Podman Quadlets
 
-* A collection of Podman my rootless container stacks, tested and running on **Ubuntu 26.04** with **Podman 5.7.0**, with optional security additions that do not break the container.  
-* All services use Quadlet files (`~/.config/containers/systemd/`) so they integrate natively with systemd and start automatically under your user.
-* Please visit the individual Github repos to find out more about how to configure them, recent changes and issues, and to give them stars.
-* *You will need to edit these .container and .env files to fit your situation. These work on my setup, which is an Intel 13i7 with 2.0 tb NVME, 64 gb memory, and a Intel GPU. These are not meant to be "drop in and go" but rather a starting point for those of you trying to get a rootless container spun up from a template that was working on my system. You will find changes I made based on my filesystem layout, open ports, and GPU.*
+Simple starting points for running popular self-hosted apps with rootless Podman and systemd.
 
-* * *
+> **AI warning:** I used Claude heavily to write and clean up these files. Read a file before you run it.
 
-Why this repo?
---------------
+## What this is
 
-*   **Rootless by default** – every container runs without any root privileges, even during setup.
-*   **Arguably safer than Docker** – Podman’s daemonless architecture and user‑namespace isolation reduce the attack surface. No privileged `dockerd` socket, no “root equivalent” container escapes.
-*   **Quadlet for systemd** – no need for `podman-compose`; just drop a `.container` file and enable with `systemctl --user`.
-*   Podman is gaining traction, and rootless mode is finally production‑ready for most workloads.
-*   There are good arguments on both sides for rootless vs. rootful mode. I am not advocating one position over the other. I offered these rootless Podmans for those interested in exploring rootless, as I have spent many hours ironing out the network and user id issues that come with rootless.
+- Quadlet files that should start with very few edits. Get it running first, then make it your own.
+- Written for Podman 5.3 or newer. I use Ubuntu.
 
-   
-* * *
+## What this isn't
 
-Quick start (for any container in this repo)
---------------------------------------------
+- **Not hardened.** That's on purpose, see [Harden it later](#harden-it-later).
+- **Not ready for the internet.** Put a reverse proxy with https in front first.
+- **Not a manual for each app.** The link to the real docs is at the top of every file.
 
-### 1\. Install Podman (Ubuntu 26.04)
+## What's in here
 
-    sudo apt update
-    sudo apt install podman
+**`apps/`** is one file per app: audiobookshelf, bentopdf, cloudflared, convertx, dozzle, filestash, grocy, homepage, musicbrainz-picard, navidrome, omnitools, pihole, socket-proxy, stirling-pdf, syncthing, uptime-kuma, vaultwarden
 
-No Docker or `docker-compose` needed. Podman includes all the tools.
+**`stacks/`** is one folder per app that comes with friends: adsb, beszel, calibre, crowdsec, ente-auth, immich, minuspod, paperless, pixelprobe, plex, tdarr, vert
 
-### 2\. Enable linger for your user _(critical for autostart at boot)_
+In a stack, you need every file in the folder. Anything in `optional/` is an add-on, so copy only what you want.
 
-This allows your user’s systemd session to run even when you are not logged in, so containers start automatically at system boot.
+## How to use them
 
-    sudo loginctl enable-linger $USER
+Once per server:
 
-Verify with `loginctl show-user $USER | grep Linger` – should show `Linger=yes`.
+```bash
+sudo apt install podman
+sudo loginctl enable-linger $USER          # start at boot without logging in
+mkdir -p ~/.config/containers/systemd
+git clone https://github.com/upmcplanetracker/rootless-podman-quadlets
+cd rootless-podman-quadlets
+```
 
-### 3\. Secure your environment files (critical)
+An app:
 
-This repo uses separate `.env` files for secrets (passwords, API keys). **Never commit the real `.env` files** — only the `.env.example` templates are stored here.
+```bash
+cp apps/uptime-kuma.container ~/.config/containers/systemd/
+nano ~/.config/containers/systemd/uptime-kuma.container
+systemctl --user daemon-reload
+systemctl --user start uptime-kuma
+```
 
-After you copy an `.env.example` to `.env` and fill it in, lock it down immediately so that if a container is compromised, the secrets remain unreadable:
+A stack:
 
-    sudo chmod 600 ~/.config/containers/systemd/*.env
+```bash
+cp stacks/immich/*.* ~/.config/containers/systemd/
+cd ~/.config/containers/systemd
+mv immich.env.example immich.env && chmod 600 immich.env
+nano immich.env
+systemctl --user daemon-reload
+systemctl --user start immich-server       # the top of each file says which one to start
+```
 
-This ensures only your user can read the files — not the container’s processes, and not other users on the system.
+When you edit, read the notes at the top, change anything that says `YOUR_`, and set your timezone.
 
-### 4\. Set up the Quadlet directory
+Good to know:
 
-    mkdir -p ~/.config/containers/systemd
+- Everything starts at boot by itself. Don't use `systemctl enable`, it doesn't work on Quadlets.
+- App data goes in `~/containers/<app>`. Back up that folder. Media stays in `~/Videos`, `~/Music` and so on.
+- The first start downloads the image, so it can take a few minutes.
+- For automatic image updates: `systemctl --user enable --now podman-auto-update.timer`
 
-_If the directory already exists, that’s fine._
+## If something doesn't work
 
-### 5\. Grab a container definition
+- **See the logs:** `journalctl --user -u immich-server -e`
+- **"Unit not found":** check the file for typos with `/usr/libexec/podman/quadlet --user --dryrun`
+- **Port already in use:** change the first number in `PublishPort=`
+- **Permission denied on Fedora or RHEL:** add `:Z` to the end of the `Volume=` lines for app data
+- **App can't use the GPU:** run this, then reboot:
+  `echo 'SUBSYSTEM=="drm", KERNEL=="renderD*", MODE="0666"' | sudo tee /etc/udev/rules.d/99-render.rules`
 
-Navigate to the service directory you want, then copy the `.container` file:
+## Harden it later
 
-    cp ~/rootless-podman-quadlets/vert/vert.container ~/.config/containers/systemd/
+Once an app works, add these under `[Container]` one at a time and restart after each. If it breaks, take that one back out. (`Memory=` needs Podman 5.5.)
 
-**Edit the file with `nano` (without `sudo` – it’s your user dir)**:
-
-    nano ~/.config/containers/systemd/vert.container
-
-Adjust volumes, environment variables, or uncomment hardening options as needed.
-
-### 6\. Pull the image and generate the systemd unit
-
-Quadlet automatically creates a systemd service from the `.container` file:
-
-    systemctl --user daemon-reload
-
-Then pull the image (optional but gives you immediate feedback):
-
-    podman pull <image-name>   
-    # or let systemd pull it on start
-
-### 7\. Edit the container to fit your situation and needs
-
-I have given you the .container files that work on my system.  Everyone has different systems with different processors, memory, file layouts, etc.  If in doubt go back to the canonical source - the GitHub for the specific container - and read through the documentation. These containers will not work on everyone's setup without tweaking.
-
-### 8\. Enable and start the container
-
-    systemctl --user start vert
-
-Check status:
-
-    systemctl --user status vert
-    podman ps
-
-The service will survive reboots and log to the journal (`journalctl --user -u vert` or `podman logs vert`).
-
-* * *
-
-Saving / backing up your containers
------------------------------------
-
-Your persistent data lives in the volumes you defined (e.g., `~/containers/vert/`).  
-To back up a container’s state:
-
-    podman stop vert
-    tar -czf vert ~/containers/vert/
-
-The Quadlet file itself is your “infrastructure as code” – keep it safe in this git repo.
-
-* * *
-
-Common troubleshooting
-----------------------
-
-*   **`systemctl --user` commands fail with `Failed to connect to bus`**  
-    Make sure your user session is running `systemd --user`. Usually it’s automatic on login, but if not: `systemctl --user start default.target`.
-*   **Linger is not enabled / containers don’t start at boot**  
-    Run `sudo loginctl enable-linger $USER` to allow the user manager to run at boot without a login. This is mandatory for unattended servers.
-*   **Ports below 1024**  
-    Rootless Podman can’t bind to privileged ports by default. Add `net.ipv4.ip_unprivileged_port_start=80` to `/etc/sysctl.d/99-rootless.conf` and reboot, or use a high port with a reverse proxy.
-*   **`WARN[0000] Failed to load cached network config`**  
-    Harmless; happens when networks are recreated. Ignore unless connectivity breaks.
-
-* * *
-
-Useful resources
-----------------
-
-*   [Podman rootless tutorial](https://github.com/containers/podman/blob/main/docs/tutorials/rootless_tutorial.md)
-*   [Quadlet (systemd generator) guide](https://www.redhat.com/sysadmin/quadlet-podman)
-*   [Awesome Podman](https://github.com/containers/awesome-podman)
-
-* * *
-
-_These configurations were tested on Ubuntu 26.04 with Podman 5.7.0 (apt installed) on an Intel NUC 13i7 with 64 gb memory and a 2 tb NVME SSD. They should work on any recent systemd distro with a Podman version ≥ 4.4, but your mileage may vary._
+```ini
+NoNewPrivileges=true
+DropCapability=all
+ReadOnly=true
+Memory=2G
+```
 
 ## Hobby project
 

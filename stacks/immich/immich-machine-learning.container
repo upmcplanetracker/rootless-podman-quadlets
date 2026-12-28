@@ -1,0 +1,25 @@
+# Immich machine learning: smart search and face recognition
+# https://docs.immich.app/features/ml-hardware-acceleration
+# Runs on the CPU. For a GPU, add -openvino (Intel), -cuda or -rocm to the end of the image name.
+
+[Unit]
+Description=Immich machine learning
+
+[Container]
+ContainerName=immich-machine-learning
+Image=ghcr.io/immich-app/immich-machine-learning:v4
+AutoUpdate=registry
+Network=immich.network
+Environment=TZ=America/New_York
+Volume=%h/containers/immich/model-cache:/cache
+AddDevice=-/dev/dri
+GroupAdd=keep-groups
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/immich/model-cache
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

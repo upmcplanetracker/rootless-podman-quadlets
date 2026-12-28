@@ -1,0 +1,29 @@
+# Airspy receiver for ultrafeeder
+# https://github.com/sdr-enthusiasts/airspy_adsb
+# In ultrafeeder.container, switch to READSB_NET_ONLY and uncomment the airspy lines.
+# In adsb.env, add this to the start of ULTRAFEEDER_CONFIG: adsb,airspy,30005,beast_in;
+
+[Unit]
+Description=Airspy receiver
+
+[Container]
+ContainerName=airspy
+Image=ghcr.io/sdr-enthusiasts/airspy_adsb:latest
+AutoUpdate=registry
+Network=adsb.network
+Environment=TZ=America/New_York
+Environment=AIRSPY_ADSB_SAMPLE_RATE=12
+Environment=AIRSPY_ADSB_RF_GAIN=auto
+Environment=AIRSPY_ADSB_CPUTIME_TARGET=90
+Environment=AIRSPY_ADSB_STATS=true
+Tmpfs=/run:exec,size=256M
+AddDevice=-/dev/bus/usb
+GroupAdd=keep-groups
+
+[Service]
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

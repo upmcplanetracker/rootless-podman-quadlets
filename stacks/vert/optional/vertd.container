@@ -1,0 +1,24 @@
+# vertd: video conversion for VERT on your own server
+# https://github.com/VERT-sh/vertd
+# In VERT's settings, set the instance URL to http://<server>:24153
+# Finds your GPU by itself and falls back to the CPU. For IPv4 + IPv6: ghcr.io/upmcplanetracker/vertd
+
+[Unit]
+Description=vertd
+
+[Container]
+ContainerName=vertd
+Image=ghcr.io/vert-sh/vertd:latest
+AutoUpdate=registry
+PublishPort=24153:24153
+Environment=TZ=America/New_York
+AddDevice=-/dev/dri
+GroupAdd=keep-groups
+
+[Service]
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

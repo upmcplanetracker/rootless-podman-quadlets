@@ -1,0 +1,34 @@
+# Immich Drop: upload page for people without an Immich account
+# https://github.com/ttlequals0/immich-drop
+# Open http://<server>:8079
+
+[Unit]
+Description=Immich Drop
+Requires=immich-server.service
+After=immich-server.service
+
+[Container]
+ContainerName=immich-drop
+Image=docker.io/ttlequals0/immich-drop:latest
+AutoUpdate=registry
+Network=immich.network
+PublishPort=8079:8080
+EnvironmentFile=immich-extras.env
+Environment=TZ=America/New_York
+Environment=IMMICH_BASE_URL=http://immich-server:2283/api
+Environment=IMMICH_ALBUM_NAME=immich-drop
+# true lets anyone who finds the page upload
+Environment=PUBLIC_UPLOAD_PAGE_ENABLED=false
+#Environment=PUBLIC_BASE_URL=https://YOUR_DOMAIN
+# openssl rand -hex 32
+Environment=SESSION_SECRET=YOUR_SESSION_SECRET
+Volume=%h/containers/immich/drop:/data
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/immich/drop
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

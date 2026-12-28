@@ -1,0 +1,26 @@
+# Ente's database
+# https://github.com/ente-io/ente
+
+[Unit]
+Description=Ente database
+
+[Container]
+ContainerName=ente-database
+Image=docker.io/library/postgres:18
+AutoUpdate=registry
+Network=ente.network
+UserNS=keep-id:uid=999,gid=999
+EnvironmentFile=ente.env
+Environment=TZ=America/New_York
+Environment=POSTGRES_USER=ente
+Environment=POSTGRES_DB=ente_db
+Volume=%h/containers/ente/postgres:/var/lib/postgresql
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/ente/postgres
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

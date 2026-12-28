@@ -1,0 +1,23 @@
+# cloudflared: Cloudflare Tunnel
+# https://github.com/cloudflare/cloudflared
+# Paste the token from the Cloudflare dashboard below.
+# To reach another container by name, join its network (example: Network=immich.network)
+
+[Unit]
+Description=Cloudflare Tunnel
+
+[Container]
+ContainerName=cloudflared
+Image=docker.io/cloudflare/cloudflared:latest
+AutoUpdate=registry
+Exec=tunnel --no-autoupdate run
+Environment=TUNNEL_TOKEN=YOUR_TUNNEL_TOKEN
+#Network=immich.network
+
+[Service]
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

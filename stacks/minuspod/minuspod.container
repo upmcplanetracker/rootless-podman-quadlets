@@ -1,0 +1,27 @@
+# MinusPod: removes ads from podcasts
+# https://github.com/ttlequals0/MinusPod
+# Open http://<server>:8002. The setup page asks for a password and an AI provider.
+# This is the CPU image. For NVIDIA use the tag latest.
+
+[Unit]
+Description=MinusPod
+
+[Container]
+ContainerName=minuspod
+Image=docker.io/ttlequals0/minuspod:cpu
+AutoUpdate=registry
+Network=minuspod.network
+PublishPort=8002:8000
+UserNS=keep-id:uid=1000,gid=1000
+User=0
+Environment=TZ=America/New_York
+Volume=%h/containers/minuspod/data:/app/data
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/minuspod/data
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

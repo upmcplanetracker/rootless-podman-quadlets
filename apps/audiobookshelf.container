@@ -1,0 +1,26 @@
+# Audiobookshelf: audiobook and podcast server
+# https://github.com/advplyr/audiobookshelf
+# Open http://<server>:13378 and add /audiobooks and /podcasts as libraries
+
+[Unit]
+Description=Audiobookshelf
+
+[Container]
+ContainerName=audiobookshelf
+Image=ghcr.io/advplyr/audiobookshelf:latest
+AutoUpdate=registry
+PublishPort=13378:80
+Environment=TZ=America/New_York
+Volume=%h/containers/audiobookshelf/config:/config
+Volume=%h/containers/audiobookshelf/metadata:/metadata
+Volume=%h/audiobooks:/audiobooks
+Volume=%h/podcasts:/podcasts
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/audiobookshelf/config %h/containers/audiobookshelf/metadata %h/audiobooks %h/podcasts
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

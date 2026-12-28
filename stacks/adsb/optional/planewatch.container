@@ -1,0 +1,25 @@
+# plane.watch feeder
+# https://github.com/plane-watch/docker-plane-watch
+
+[Unit]
+Description=plane.watch feeder
+Requires=ultrafeeder.service
+After=ultrafeeder.service
+
+[Container]
+ContainerName=planewatch
+Image=ghcr.io/plane-watch/docker-plane-watch:latest
+AutoUpdate=registry
+Network=adsb.network
+EnvironmentFile=adsb.env
+Environment=TZ=America/New_York
+Environment=BEASTHOST=ultrafeeder
+Tmpfs=/run:exec,size=256M
+
+[Service]
+Restart=always
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

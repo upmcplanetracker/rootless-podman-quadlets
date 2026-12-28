@@ -1,0 +1,34 @@
+# Immich: photo and video backup. Start this one, it brings up the rest of the stack.
+# https://github.com/immich-app/immich
+# Open http://<server>:2283 and create the admin account
+
+[Unit]
+Description=Immich server
+Requires=immich-postgres.service immich-redis.service immich-machine-learning.service
+After=immich-postgres.service immich-redis.service immich-machine-learning.service
+
+[Container]
+ContainerName=immich-server
+Image=ghcr.io/immich-app/immich-server:v4
+AutoUpdate=registry
+Network=immich.network
+PublishPort=2283:2283
+EnvironmentFile=immich.env
+Environment=TZ=America/New_York
+Environment=DB_HOSTNAME=immich-postgres
+Environment=REDIS_HOSTNAME=immich-redis
+Volume=%h/containers/immich/library:/data
+Volume=%h/containers/immich/cache:/cache
+# Photos you already have: uncomment, then add /mnt/pictures as an external library in Immich
+#Volume=%h/Pictures:/mnt/pictures:ro
+AddDevice=-/dev/dri
+GroupAdd=keep-groups
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/immich/library %h/containers/immich/cache
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

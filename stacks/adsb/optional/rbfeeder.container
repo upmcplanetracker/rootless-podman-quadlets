@@ -1,0 +1,30 @@
+# AirNav Radar feeder (used to be RadarBox)
+# https://github.com/sdr-enthusiasts/docker-airnavradar
+
+[Unit]
+Description=AirNav Radar feeder
+Requires=ultrafeeder.service
+After=ultrafeeder.service
+
+[Container]
+ContainerName=rbfeeder
+Image=ghcr.io/sdr-enthusiasts/docker-airnavradar:latest
+AutoUpdate=registry
+Network=adsb.network
+EnvironmentFile=adsb.env
+Environment=TZ=America/New_York
+# If it can't find ultrafeeder by name, use that container's IP address here
+Environment=BEASTHOST=ultrafeeder
+# Send MLAT results back to the ultrafeeder map
+Environment=MLAT_RESULTS_BEASTHOST=ultrafeeder
+Environment=MLAT_RESULTS_BEASTPORT=31004
+# With optional/dump978
+#Environment=UAT_RECEIVER_HOST=dump978
+
+[Service]
+Restart=always
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

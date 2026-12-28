@@ -1,4 +1,0 @@
-[Network]
-NetworkName=adsb
-Driver=bridge
-IPv6=true

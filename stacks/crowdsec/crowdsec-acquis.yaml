@@ -1,0 +1,6 @@
+# Which logs CrowdSec reads. /logs is the server's /var/log
+filenames:
+  - /logs/auth.log
+  - /logs/syslog
+labels:
+  type: syslog

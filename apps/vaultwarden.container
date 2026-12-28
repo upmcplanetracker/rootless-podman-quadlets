@@ -1,0 +1,27 @@
+# Vaultwarden: Bitwarden-compatible password manager
+# https://github.com/dani-garcia/vaultwarden
+# Listens on http://<server>:8222, but the web vault only works over https.
+# Put a reverse proxy in front of it before you create an account.
+
+[Unit]
+Description=Vaultwarden
+
+[Container]
+ContainerName=vaultwarden
+Image=docker.io/vaultwarden/server:latest
+AutoUpdate=registry
+PublishPort=8222:80
+Environment=TZ=America/New_York
+#Environment=DOMAIN=https://YOUR_DOMAIN
+# Turn this on after you have created your account
+#Environment=SIGNUPS_ALLOWED=false
+Volume=%h/containers/vaultwarden:/data
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/vaultwarden
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

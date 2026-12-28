@@ -1,0 +1,27 @@
+# RadarVirtuel feeder
+# https://github.com/sdr-enthusiasts/docker-radarvirtuel
+
+[Unit]
+Description=RadarVirtuel feeder
+Requires=ultrafeeder.service
+After=ultrafeeder.service
+
+[Container]
+ContainerName=radarvirtuel
+Image=ghcr.io/sdr-enthusiasts/docker-radarvirtuel:latest
+AutoUpdate=registry
+Network=adsb.network
+EnvironmentFile=adsb.env
+Environment=TZ=America/New_York
+Environment=BEASTHOST=ultrafeeder
+Volume=%h/containers/adsb/radarvirtuel:/data
+Volume=/proc/cpuinfo:/host/cpuinfo:ro
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/adsb/radarvirtuel
+Restart=always
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

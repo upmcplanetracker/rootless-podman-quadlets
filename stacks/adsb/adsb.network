@@ -1,0 +1,4 @@
+[Network]
+NetworkName=adsb
+# PiAware loses data with Podman's much larger default MTU
+Options=mtu=1500

@@ -1,0 +1,33 @@
+# Grocy: groceries and household management
+# https://github.com/grocy/grocy
+# Open http://<server>:9283 and log in with admin / admin
+#
+# Grocy itself is alive and well, but the main container images are deprecated
+# (grocy/grocy-docker and linuxserver/grocy, both in 2026).
+# This community one looks promising: https://github.com/Dinth/docker-grocy
+# It's new, unofficial and amd64 only. It uses the same /config folder as linuxserver/grocy,
+# so you can switch by changing the Image= line. Back up that folder first.
+
+[Unit]
+Description=Grocy
+
+[Container]
+ContainerName=grocy
+Image=ghcr.io/dinth/grocy:latest
+AutoUpdate=registry
+PublishPort=9283:80
+UserNS=keep-id:uid=1000,gid=1000
+User=0
+Environment=PUID=1000
+Environment=PGID=1000
+Environment=TZ=America/New_York
+Volume=%h/containers/grocy:/config
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/grocy
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target
