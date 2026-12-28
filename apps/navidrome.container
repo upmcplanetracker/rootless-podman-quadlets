@@ -1,0 +1,25 @@
+# Navidrome: music server
+# https://github.com/navidrome/navidrome
+# Open http://<server>:4533 and create the admin account
+
+[Unit]
+Description=Navidrome
+
+[Container]
+ContainerName=navidrome
+Image=docker.io/deluan/navidrome:latest
+AutoUpdate=registry
+PublishPort=4533:4533
+Environment=TZ=America/New_York
+Environment="ND_SCANNER_SCHEDULE=@every 1h"
+Volume=%h/containers/navidrome:/data
+Volume=%h/Music:/music:ro
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/navidrome %h/Music
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

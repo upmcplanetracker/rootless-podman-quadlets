@@ -1,0 +1,29 @@
+# Syncthing: file sync between your devices
+# https://github.com/syncthing/syncthing
+# Open http://<server>:8384 and set a GUI password. Your files are under /Sync
+# Uses host networking so it can find devices on your LAN (ports 22000 and 21027/udp)
+
+[Unit]
+Description=Syncthing
+
+[Container]
+ContainerName=syncthing
+Image=docker.io/syncthing/syncthing:latest
+AutoUpdate=registry
+Network=host
+UserNS=keep-id:uid=1000,gid=1000
+User=0
+Environment=PUID=1000
+Environment=PGID=1000
+Environment=TZ=America/New_York
+Volume=%h/containers/syncthing:/var/syncthing
+Volume=%h/Sync:/Sync
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/syncthing %h/Sync
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,31 @@
+# FlightAware feeder (PiAware)
+# https://github.com/sdr-enthusiasts/docker-piaware
+# Open http://<server>:8011
+
+[Unit]
+Description=PiAware feeder
+Requires=ultrafeeder.service
+After=ultrafeeder.service
+
+[Container]
+ContainerName=piaware
+Image=ghcr.io/sdr-enthusiasts/docker-piaware:latest
+AutoUpdate=registry
+Network=adsb.network
+PublishPort=8011:80
+EnvironmentFile=adsb.env
+Environment=TZ=America/New_York
+Environment=RECEIVER_TYPE=relay
+Environment=BEASTHOST=ultrafeeder
+# Send MLAT results back to the ultrafeeder map
+Environment=MLAT_RESULTS_BEASTHOST=ultrafeeder
+Environment=MLAT_RESULTS_BEASTPORT=31004
+Tmpfs=/run:exec,size=256M
+
+[Service]
+Restart=always
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

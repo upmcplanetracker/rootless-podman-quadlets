@@ -1,0 +1,26 @@
+# CrowdSec bouncer for Cloudflare Workers: blocks at Cloudflare
+# https://docs.crowdsec.net/u/bouncers/cloudflare-workers
+# 1. Get a key: podman exec crowdsec cscli bouncers add cloudflare
+# 2. Create ~/containers/crowdsec/cloudflare-worker-bouncer.yaml as shown in the docs,
+#    with that key and lapi_url: http://crowdsec:8080/
+
+[Unit]
+Description=CrowdSec Cloudflare Worker bouncer
+Requires=crowdsec.service
+After=crowdsec.service
+
+[Container]
+ContainerName=crowdsec-worker-bouncer
+Image=docker.io/crowdsecurity/cloudflare-worker-bouncer:latest
+AutoUpdate=registry
+Network=crowdsec.network
+Environment=TZ=America/New_York
+Volume=%h/containers/crowdsec/cloudflare-worker-bouncer.yaml:/etc/crowdsec/bouncers/crowdsec-cloudflare-worker-bouncer.yaml:ro
+
+[Service]
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

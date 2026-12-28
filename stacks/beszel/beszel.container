@@ -1,0 +1,23 @@
+# Beszel hub: server monitoring dashboard
+# https://github.com/henrygd/beszel
+# Open http://<server>:8090, then add each machine with optional/beszel-agent
+
+[Unit]
+Description=Beszel hub
+
+[Container]
+ContainerName=beszel
+Image=docker.io/henrygd/beszel:latest
+AutoUpdate=registry
+PublishPort=8090:8090
+Environment=TZ=America/New_York
+Volume=%h/containers/beszel/hub:/beszel_data
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/beszel/hub
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

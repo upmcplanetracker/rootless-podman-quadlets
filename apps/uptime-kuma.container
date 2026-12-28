@@ -1,0 +1,23 @@
+# Uptime Kuma: uptime monitoring
+# https://github.com/louislam/uptime-kuma
+# Open http://<server>:3001. Keep the data folder on a local disk, not NFS
+
+[Unit]
+Description=Uptime Kuma
+
+[Container]
+ContainerName=uptime-kuma
+Image=docker.io/louislam/uptime-kuma:2
+AutoUpdate=registry
+PublishPort=3001:3001
+Environment=TZ=America/New_York
+Volume=%h/containers/uptime-kuma:/app/data
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/uptime-kuma
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

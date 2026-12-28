@@ -1,0 +1,26 @@
+# Dozzle: live container logs in your browser
+# https://github.com/amir20/dozzle
+# Open http://<server>:8082
+
+[Unit]
+Description=Dozzle
+Wants=podman.socket
+After=podman.socket
+
+[Container]
+ContainerName=dozzle
+Image=docker.io/amir20/dozzle:latest
+AutoUpdate=registry
+PublishPort=8082:8080
+Volume=%h/containers/dozzle:/data
+Volume=%t/podman/podman.sock:/var/run/docker.sock:ro
+SecurityLabelDisable=true
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/dozzle
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

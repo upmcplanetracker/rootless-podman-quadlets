@@ -1,0 +1,31 @@
+# Beszel agent: put one on every machine you want to monitor
+# https://github.com/henrygd/beszel
+# Click "Add System" in the hub (port 45876) to get the key and token
+
+[Unit]
+Description=Beszel agent
+Wants=podman.socket
+After=podman.socket
+
+[Container]
+ContainerName=beszel-agent
+Image=docker.io/henrygd/beszel-agent:latest
+AutoUpdate=registry
+Network=host
+Environment=LISTEN=45876
+Environment=HUB_URL=http://YOUR_SERVER_IP:8090
+Environment=TOKEN=YOUR_TOKEN
+# Keep the quotes, the key has a space in it
+Environment="KEY=YOUR_PUBLIC_KEY"
+Volume=%h/containers/beszel/agent:/var/lib/beszel-agent
+Volume=%t/podman/podman.sock:/var/run/docker.sock:ro
+SecurityLabelDisable=true
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/beszel/agent
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

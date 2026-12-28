@@ -1,0 +1,28 @@
+# Grocy: groceries and household management
+# https://github.com/grocy/grocy
+# Open http://<server>:9283 and log in with admin / admin
+# LinuxServer deprecated this image in December 2026. It still runs, but gets no more updates.
+
+[Unit]
+Description=Grocy
+
+[Container]
+ContainerName=grocy
+Image=lscr.io/linuxserver/grocy:latest
+AutoUpdate=registry
+PublishPort=9283:80
+UserNS=keep-id:uid=1000,gid=1000
+User=0
+Environment=PUID=1000
+Environment=PGID=1000
+Environment=TZ=America/New_York
+Volume=%h/containers/grocy:/config
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/grocy
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,29 @@
+# Immich's database. Keep it on a local disk, not NFS
+# https://github.com/immich-app/base-images/tree/main/postgres
+# Coming from an older Postgres? Start once with the tag 19-vectorchord1.5.0-upgrade, then switch back.
+
+[Unit]
+Description=Immich database
+
+[Container]
+ContainerName=immich-postgres
+Image=ghcr.io/immich-app/postgres:19-vectorchord1.5.0
+AutoUpdate=registry
+Network=immich.network
+UserNS=keep-id:uid=999,gid=999
+EnvironmentFile=immich.env
+Environment=TZ=America/New_York
+Environment=POSTGRES_USER=postgres
+Environment=POSTGRES_DB=immich
+Environment=POSTGRES_INITDB_ARGS=--data-checksums
+Volume=%h/containers/immich/postgres:/var/lib/postgresql
+ShmSize=128m
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/immich/postgres
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

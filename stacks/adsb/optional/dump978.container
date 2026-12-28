@@ -1,0 +1,32 @@
+# dump978: UAT (978 MHz, USA only) receiver for ultrafeeder
+# https://github.com/sdr-enthusiasts/docker-dump978
+# Open http://<server>:30980/skyaware978
+# In ultrafeeder.container, uncomment the dump978 lines.
+# In adsb.env, add this to the start of ULTRAFEEDER_CONFIG: adsb,dump978,30978,uat_in;
+
+[Unit]
+Description=dump978 UAT receiver
+
+[Container]
+ContainerName=dump978
+Image=ghcr.io/sdr-enthusiasts/docker-dump978:latest
+AutoUpdate=registry
+Network=adsb.network
+PublishPort=30980:80
+EnvironmentFile=adsb.env
+Environment=TZ=America/New_York
+Environment=DUMP978_RTLSDR_DEVICE=YOUR_978_SDR_SERIAL
+Environment=DUMP978_SDR_GAIN=autogain
+Volume=%h/containers/adsb/dump978:/var/globe_history
+Tmpfs=/run:exec,size=256M
+AddDevice=-/dev/bus/usb
+GroupAdd=keep-groups
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/adsb/dump978
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

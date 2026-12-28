@@ -1,0 +1,34 @@
+# Stirling PDF: PDF toolbox
+# https://github.com/Stirling-Tools/Stirling-PDF
+# Open http://<server>:8180 and follow the setup wizard
+
+[Unit]
+Description=Stirling PDF
+
+[Container]
+ContainerName=stirling-pdf
+Image=docker.io/stirlingtools/stirling-pdf:latest
+AutoUpdate=registry
+PublishPort=8180:8080
+UserNS=keep-id:uid=1000,gid=1000
+User=0
+Environment=PUID=1000
+Environment=PGID=1000
+Environment=TZ=America/New_York
+# Skip accounts and logins
+#Environment=SECURITY_ENABLELOGIN=false
+Volume=%h/containers/stirling-pdf/configs:/configs
+Volume=%h/containers/stirling-pdf/customFiles:/customFiles
+Volume=%h/containers/stirling-pdf/logs:/logs
+Volume=%h/containers/stirling-pdf/pipeline:/pipeline
+Volume=%h/containers/stirling-pdf/storage:/storage
+Volume=%h/containers/stirling-pdf/tessdata:/usr/share/tessdata
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/stirling-pdf/configs %h/containers/stirling-pdf/customFiles %h/containers/stirling-pdf/logs %h/containers/stirling-pdf/pipeline %h/containers/stirling-pdf/storage %h/containers/stirling-pdf/tessdata
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

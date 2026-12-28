@@ -1,0 +1,26 @@
+# Flightradar24 feeder
+# https://github.com/sdr-enthusiasts/docker-flightradar24
+# Open http://<server>:8754
+
+[Unit]
+Description=Flightradar24 feeder
+Requires=ultrafeeder.service
+After=ultrafeeder.service
+
+[Container]
+ContainerName=fr24
+Image=ghcr.io/sdr-enthusiasts/docker-flightradar24:latest
+AutoUpdate=registry
+Network=adsb.network
+PublishPort=8754:8754
+EnvironmentFile=adsb.env
+Environment=TZ=America/New_York
+Environment=BEASTHOST=ultrafeeder
+
+[Service]
+Restart=always
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,29 @@
+# Planefence: logs and alerts for planes that fly over you
+# https://github.com/sdr-enthusiasts/docker-planefence
+# Set it up at http://<server>:9999 first, then open http://<server>:8088
+
+[Unit]
+Description=Planefence
+Requires=ultrafeeder.service
+After=ultrafeeder.service
+
+[Container]
+ContainerName=planefence
+Image=ghcr.io/sdr-enthusiasts/docker-planefence:latest
+AutoUpdate=registry
+Network=adsb.network
+PublishPort=8088:80
+PublishPort=9999:9999
+Environment=TZ=America/New_York
+Volume=%h/containers/adsb/planefence/config:/usr/share/planefence/persist
+Volume=%h/containers/adsb/planefence/html:/usr/share/planefence/html
+Tmpfs=/run:exec,size=256M
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/adsb/planefence/config %h/containers/adsb/planefence/html
+Restart=always
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

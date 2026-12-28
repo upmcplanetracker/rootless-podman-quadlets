@@ -1,0 +1,28 @@
+# Faster transcription for MinusPod on an Intel GPU (OpenVINO)
+# https://github.com/ttlequals0/MinusPod/blob/main/docs/transcription-openvino.md
+# Follow that guide from step 3 to download the model into ~/containers/minuspod/models
+# Then set the transcription URL in MinusPod to http://minuspod-transcriber:8001/v3
+
+[Unit]
+Description=MinusPod transcriber
+
+[Container]
+ContainerName=minuspod-transcriber
+Image=docker.io/openvino/model_server:latest-gpu
+AutoUpdate=registry
+Network=minuspod.network
+UserNS=keep-id:uid=5000,gid=5000
+Environment=TZ=America/New_York
+Exec=--config_path /models/config.json --rest_port 8001
+Volume=%h/containers/minuspod/models:/models
+AddDevice=/dev/dri
+GroupAdd=keep-groups
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/minuspod/models
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

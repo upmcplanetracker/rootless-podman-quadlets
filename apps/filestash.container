@@ -1,0 +1,26 @@
+# Filestash: web file manager (SFTP, S3, SMB, WebDAV and more)
+# https://github.com/mickael-kerjean/filestash
+# Open http://<server>:8334 and set the admin password
+
+[Unit]
+Description=Filestash
+
+[Container]
+ContainerName=filestash
+Image=docker.io/machines/filestash:latest
+AutoUpdate=registry
+PublishPort=8334:8334
+Environment=TZ=America/New_York
+UserNS=keep-id:uid=1000,gid=1000
+# Named volume on purpose: Podman fills it with the default config on first start
+Volume=filestash:/app/data/state
+# Browse a local folder (turn on the "local" backend in the admin console)
+#Volume=%h/Documents:/mnt/documents
+
+[Service]
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

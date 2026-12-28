@@ -1,0 +1,32 @@
+# Pi-hole: DNS ad blocker
+# https://github.com/pi-hole/docker-pi-hole
+# Open http://<server>:8089/admin, then point your router's DNS at this server
+#
+# Rootless containers can't use port 53 until you allow it. Run this once:
+#   echo 'net.ipv4.ip_unprivileged_port_start=53' | sudo tee /etc/sysctl.d/99-rootless-dns.conf
+#   sudo sysctl --system
+
+[Unit]
+Description=Pi-hole
+
+[Container]
+ContainerName=pihole
+Image=docker.io/pihole/pihole:latest
+AutoUpdate=registry
+# Use this server's LAN IP. Leaving it out clashes with Ubuntu's own DNS on port 53.
+PublishPort=YOUR_SERVER_IP:53:53/tcp
+PublishPort=YOUR_SERVER_IP:53:53/udp
+PublishPort=8089:80
+Environment=TZ=America/New_York
+Environment=FTLCONF_webserver_api_password=YOUR_PASSWORD
+Environment=FTLCONF_dns_listeningMode=ALL
+Volume=%h/containers/pihole:/etc/pihole
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/pihole
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

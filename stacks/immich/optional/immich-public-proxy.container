@@ -1,0 +1,26 @@
+# Immich Public Proxy: share albums without putting Immich itself on the internet
+# https://github.com/alangrainger/immich-public-proxy
+# Send your public domain to http://<server>:3003
+
+[Unit]
+Description=Immich Public Proxy
+Requires=immich-server.service
+After=immich-server.service
+
+[Container]
+ContainerName=immich-public-proxy
+Image=docker.io/alangrainger/immich-public-proxy:latest
+AutoUpdate=registry
+Network=immich.network
+PublishPort=3003:3000
+Environment=TZ=America/New_York
+Environment=IMMICH_URL=http://immich-server:2283
+Environment=PUBLIC_BASE_URL=https://YOUR_DOMAIN
+
+[Service]
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

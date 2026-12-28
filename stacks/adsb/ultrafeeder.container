@@ -1,0 +1,51 @@
+# Ultrafeeder: ADS-B receiver, map and feeder
+# https://github.com/sdr-enthusiasts/docker-adsb-ultrafeeder
+# Open http://<server>:8081
+# Expects an RTL-SDR stick on this machine: sudo apt install rtl-sdr (lets your user access it)
+
+[Unit]
+Description=Ultrafeeder
+
+[Container]
+ContainerName=ultrafeeder
+Image=ghcr.io/sdr-enthusiasts/docker-adsb-ultrafeeder:latest
+AutoUpdate=registry
+Network=adsb.network
+PublishPort=8081:80
+PublishPort=30003:30003
+PublishPort=30005:30005
+EnvironmentFile=adsb.env
+Environment=TZ=America/New_York
+Environment=READSB_DEVICE_TYPE=rtlsdr
+Environment=READSB_GAIN=auto
+# More than one stick? Pick this one by serial number
+#Environment=READSB_RTLSDR_DEVICE=YOUR_SDR_SERIAL
+# No RTL-SDR here (Airspy or a remote receiver)? Use this instead of the two lines above
+#Environment=READSB_NET_ONLY=true
+Environment=UPDATE_TAR1090=true
+Environment=TAR1090_ENABLE_AC_DB=true
+Environment=TAR1090_FLIGHTAWARELINKS=true
+Environment=TAR1090_MESSAGERATEINTITLE=true
+Environment=TAR1090_PLANECOUNTINTITLE=true
+Environment=GRAPHS1090_DARKMODE=true
+# With optional/dump978
+#Environment=ENABLE_978=yes
+#Environment=URL_978=http://dump978/skyaware978
+# With optional/airspy
+#Environment=ENABLE_AIRSPY=yes
+#Environment=URL_AIRSPY=http://airspy
+Volume=%h/containers/adsb/globe_history:/var/globe_history
+Volume=%h/containers/adsb/graphs1090:/var/lib/collectd
+Volume=/proc/diskstats:/proc/diskstats:ro
+Tmpfs=/run:exec,size=256M
+AddDevice=-/dev/bus/usb
+GroupAdd=keep-groups
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/adsb/globe_history %h/containers/adsb/graphs1090
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

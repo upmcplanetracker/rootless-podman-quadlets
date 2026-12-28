@@ -1,0 +1,20 @@
+# BentoPDF: PDF tools that run in your browser (stores nothing)
+# https://github.com/alam00000/bentopdf
+# Open http://<server>:8084
+
+[Unit]
+Description=BentoPDF
+
+[Container]
+ContainerName=bentopdf
+Image=ghcr.io/alam00000/bentopdf-simple:latest
+AutoUpdate=registry
+PublishPort=8084:8080
+
+[Service]
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

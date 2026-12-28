@@ -1,0 +1,20 @@
+# Paperless's job queue
+# https://github.com/valkey-io/valkey
+
+[Unit]
+Description=Paperless Redis (Valkey)
+
+[Container]
+ContainerName=paperless-redis
+Image=docker.io/valkey/valkey:9
+AutoUpdate=registry
+Network=paperless.network
+Environment=TZ=America/New_York
+
+[Service]
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

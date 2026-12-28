@@ -1,0 +1,27 @@
+# ConvertX: file converter
+# https://github.com/C4illin/ConvertX
+# Open http://<server>:3002 and create the first account right away
+
+[Unit]
+Description=ConvertX
+
+[Container]
+ContainerName=convertx
+Image=ghcr.io/c4illin/convertx:latest
+AutoUpdate=registry
+PublishPort=3002:3000
+Environment=TZ=America/New_York
+# Needed for plain http. Remove it once you use https.
+Environment=HTTP_ALLOWED=true
+# Set this to stay logged in after a restart (openssl rand -hex 32)
+#Environment=JWT_SECRET=YOUR_SECRET
+Volume=%h/containers/convertx:/app/data
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/convertx
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

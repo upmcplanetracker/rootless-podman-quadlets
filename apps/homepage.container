@@ -1,0 +1,31 @@
+# Homepage: dashboard for your services
+# https://github.com/gethomepage/homepage
+# Open http://<server>:3000 and edit the files in ~/containers/homepage/config
+
+[Unit]
+Description=Homepage
+Wants=podman.socket
+After=podman.socket
+
+[Container]
+ContainerName=homepage
+Image=ghcr.io/gethomepage/homepage:latest
+AutoUpdate=registry
+PublishPort=3000:3000
+Environment=TZ=America/New_York
+# Every address you open it with has to be listed (%H is this server's hostname)
+Environment=HOMEPAGE_ALLOWED_HOSTS=%H:3000,YOUR_SERVER_IP:3000
+Volume=%h/containers/homepage/config:/app/config
+Volume=%h/containers/homepage/icons:/app/public/icons
+# Container status. Delete the next two lines if you don't want it.
+Volume=%t/podman/podman.sock:/var/run/docker.sock:ro
+SecurityLabelDisable=true
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/homepage/config %h/containers/homepage/icons
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

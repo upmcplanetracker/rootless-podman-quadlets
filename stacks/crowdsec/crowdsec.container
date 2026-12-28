@@ -1,0 +1,33 @@
+# CrowdSec: spots attacks in your logs
+# https://github.com/crowdsecurity/crowdsec
+# It only detects. Add a bouncer to block: https://docs.crowdsec.net/u/bouncers/intro
+# Your user has to be able to read the logs: sudo usermod -aG adm $USER, then reboot
+
+[Unit]
+Description=CrowdSec
+
+[Container]
+ContainerName=crowdsec
+Image=docker.io/crowdsecurity/crowdsec:latest
+AutoUpdate=registry
+Network=crowdsec.network
+# Local API, for bouncers on this machine
+PublishPort=127.0.0.1:8080:8080
+Environment=TZ=America/New_York
+Environment="COLLECTIONS=crowdsecurity/linux crowdsecurity/base-http-scenarios"
+# Optional: connect it to https://app.crowdsec.net
+#Environment=ENROLL_KEY=YOUR_ENROLL_KEY
+Volume=%h/containers/crowdsec/config:/etc/crowdsec
+Volume=%h/containers/crowdsec/data:/var/lib/crowdsec/data
+Volume=./crowdsec-acquis.yaml:/etc/crowdsec/acquis.yaml:ro
+Volume=/var/log:/logs:ro
+GroupAdd=keep-groups
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/crowdsec/config %h/containers/crowdsec/data
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

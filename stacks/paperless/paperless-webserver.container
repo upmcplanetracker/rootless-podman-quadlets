@@ -1,0 +1,35 @@
+# Paperless-ngx: document archive. Start this one, it brings up the rest of the stack.
+# https://github.com/paperless-ngx/paperless-ngx
+# Open http://<server>:8000. Drop files into ~/containers/paperless/consume to import them
+# Uses SQLite, so keep the data folder on a local disk, not NFS
+
+[Unit]
+Description=Paperless-ngx
+Requires=paperless-redis.service
+After=paperless-redis.service
+
+[Container]
+ContainerName=paperless-webserver
+Image=ghcr.io/paperless-ngx/paperless-ngx:latest
+AutoUpdate=registry
+Network=paperless.network
+PublishPort=8000:8000
+UserNS=keep-id:uid=1000,gid=1000
+User=0
+EnvironmentFile=paperless.env
+Environment=TZ=America/New_York
+Environment=PAPERLESS_TIME_ZONE=America/New_York
+Environment=PAPERLESS_REDIS=redis://paperless-redis:6379
+Volume=%h/containers/paperless/data:/usr/src/paperless/data
+Volume=%h/containers/paperless/media:/usr/src/paperless/media
+Volume=%h/containers/paperless/export:/usr/src/paperless/export
+Volume=%h/containers/paperless/consume:/usr/src/paperless/consume
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/paperless/data %h/containers/paperless/media %h/containers/paperless/export %h/containers/paperless/consume
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

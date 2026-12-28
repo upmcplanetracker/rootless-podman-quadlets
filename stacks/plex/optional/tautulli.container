@@ -1,0 +1,30 @@
+# Tautulli: Plex statistics
+# https://github.com/Tautulli/Tautulli
+# Open http://<server>:8181 and enter plex as the server's hostname, port 32400
+
+[Unit]
+Description=Tautulli
+Requires=plex.service
+After=plex.service
+
+[Container]
+ContainerName=tautulli
+Image=ghcr.io/tautulli/tautulli:latest
+AutoUpdate=registry
+Network=plex.network
+PublishPort=8181:8181
+UserNS=keep-id:uid=1000,gid=1000
+User=0
+Environment=PUID=1000
+Environment=PGID=1000
+Environment=TZ=America/New_York
+Volume=%h/containers/plex/tautulli:/config
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/plex/tautulli
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

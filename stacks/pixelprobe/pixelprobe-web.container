@@ -1,0 +1,32 @@
+# PixelProbe: finds corrupt photos and videos. Start this one, it brings up the rest of the stack.
+# https://github.com/ttlequals0/PixelProbe
+# Open http://<server>:5000 and create the admin account
+
+[Unit]
+Description=PixelProbe
+Requires=pixelprobe-database.service pixelprobe-redis.service
+After=pixelprobe-database.service pixelprobe-redis.service
+Wants=pixelprobe-celery.service
+
+[Container]
+ContainerName=pixelprobe-web
+Image=docker.io/ttlequals0/pixelprobe:latest
+AutoUpdate=registry
+Network=pixelprobe.network
+PublishPort=5000:5000
+UserNS=keep-id:uid=10001,gid=10001
+EnvironmentFile=pixelprobe.env
+Environment=TZ=America/New_York
+# The scheduler runs in pixelprobe-celery
+Environment=SCHEDULER_ENABLED=false
+Volume=%h/containers/pixelprobe/instance:/app/instance
+Volume=%h/Videos:/media:ro
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/pixelprobe/instance %h/Videos
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

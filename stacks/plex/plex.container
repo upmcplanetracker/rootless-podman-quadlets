@@ -1,0 +1,40 @@
+# Plex Media Server
+# https://github.com/plexinc/pms-docker
+# Open http://<server>:32400/web
+# Get a claim code from https://www.plex.tv/claim right before the first start (it expires in 4 minutes)
+
+[Unit]
+Description=Plex Media Server
+
+[Container]
+ContainerName=plex
+Image=docker.io/plexinc/pms-docker:latest
+AutoUpdate=registry
+# The name Plex shows for this server
+HostName=plex
+Network=plex.network
+PublishPort=32400:32400
+UserNS=keep-id:uid=1000,gid=1000
+User=0
+Environment=PLEX_UID=1000
+Environment=PLEX_GID=1000
+Environment=TZ=America/New_York
+Environment=PLEX_CLAIM=YOUR_PLEX_CLAIM
+Environment=ADVERTISE_IP=http://YOUR_SERVER_IP:32400/
+Volume=%h/containers/plex/config:/config
+Volume=%h/Videos/Movies:/data/movies
+Volume=%h/Videos/tvshows:/data/tvshows
+Volume=%h/Music:/data/music
+# The built-in check runs every 5 seconds and floods the logs
+HealthCmd=none
+AddDevice=-/dev/dri
+GroupAdd=keep-groups
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/plex/config %h/Videos/Movies %h/Videos/tvshows %h/Music
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

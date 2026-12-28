@@ -1,0 +1,33 @@
+# gPhotos2Immich: copies shared Google Photos albums into Immich
+# https://github.com/warreth/gPhotos2Immich
+# Open http://<server>:8087 to add albums
+
+[Unit]
+Description=gPhotos2Immich
+Requires=immich-server.service
+After=immich-server.service
+
+[Container]
+ContainerName=immich-googlephotos
+Image=ghcr.io/warreth/gphotos2immich:latest
+AutoUpdate=registry
+Network=immich.network
+PublishPort=8087:8080
+UserNS=keep-id:uid=1000,gid=1000
+User=0
+EnvironmentFile=immich-extras.env
+Environment=TZ=America/New_York
+Environment=IMMICH_API_URL=http://immich-server:2283/api
+Volume=%h/containers/immich/gphotos/config.json:/app/config.json
+Volume=%h/containers/immich/gphotos/data:/app/data
+
+[Service]
+ExecStartPre=mkdir -p %h/containers/immich/gphotos/data
+# The settings file has to exist before the first start
+ExecStartPre=sh -c 'test -s %h/containers/immich/gphotos/config.json || echo {} > %h/containers/immich/gphotos/config.json'
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

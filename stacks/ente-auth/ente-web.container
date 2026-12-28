@@ -1,0 +1,28 @@
+# Ente's web apps. Start this one, it brings up the rest of the stack.
+# https://github.com/ente-io/ente
+# Open http://<server>:3403 for Auth. Use https in front of it for anything but testing.
+
+[Unit]
+Description=Ente web
+Requires=ente-museum.service
+After=ente-museum.service
+
+[Container]
+ContainerName=ente-web
+Image=ghcr.io/ente/web:latest
+AutoUpdate=registry
+Network=ente.network
+# Auth
+PublishPort=3403:3003
+# Accounts
+PublishPort=3401:3001
+# The server's address as your browser sees it
+Environment=ENTE_API_ORIGIN=http://YOUR_SERVER_IP:8085
+
+[Service]
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target
