@@ -1,0 +1,20 @@
+# Dependabot: weekly checks of every ecosystem in this repository. Minor and patch updates come in
+# one pull request per ecosystem, major ones in their own. New versions wait a week, because
+# hijacked releases are usually found within days; security updates do not wait.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: "deps(actions)"
+    groups:
+      actions-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
