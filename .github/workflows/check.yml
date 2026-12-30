@@ -1,0 +1,40 @@
+name: Check
+
+# Would Podman accept every file? Nothing is started, no image is pulled except Podman's own.
+on:
+  pull_request:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quadlets:
+    name: Podman ${{ matrix.podman }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container: quay.io/podman/stable:${{ matrix.podman }}
+    strategy:
+      fail-fast: false
+      matrix:
+        podman: [v5.3, v5, v6] # the oldest one the README promises, and the newest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: .github/check.sh
+
+  shellcheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: shellcheck .github/check.sh
