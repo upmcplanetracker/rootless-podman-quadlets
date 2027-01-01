@@ -1,6 +1,8 @@
 # gPhotos2Immich: copies shared Google Photos albums into Immich
-# https://github.com/warreth/gPhotos2Immich
-# Open http://<server>:8087 to add albums
+# https://github.com/upmcplanetracker/gPhotos2Immich
+# Open http://<server>:8087 to add albums. Log in as admin with WEBUI_PASSWORD from immich-extras.env.
+#
+# The image is my own fork of https://github.com/warreth/gPhotos2Immich (amd64 only)
 
 [Unit]
 Description=gPhotos2Immich
@@ -9,12 +11,12 @@ After=immich-server.service
 
 [Container]
 ContainerName=immich-googlephotos
-Image=ghcr.io/warreth/gphotos2immich:latest
+Image=ghcr.io/upmcplanetracker/gphotos2immich:latest
 AutoUpdate=registry
 Network=immich.network
 PublishPort=8087:8080
+# The container runs as uid 1000. This maps it to you, so the files stay yours.
 UserNS=keep-id:uid=1000,gid=1000
-User=0
 EnvironmentFile=immich-extras.env
 Environment=TZ=America/New_York
 Environment=IMMICH_API_URL=http://immich-server:2283/api
